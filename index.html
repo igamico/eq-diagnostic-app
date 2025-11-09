@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EQ診断テスト - あなたの心の知能を測定</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'ヒラギノ角ゴ Pro', 'Hiragino Kaku Gothic Pro', 'メイリオ', Meiryo, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #app-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            overflow: hidden;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .screen {
+            display: none;
+            min-height: 400px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(20px); }
+            50% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(20px); }
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        #start-screen .content {
+            text-align: center;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #start-screen h1 {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #start-screen .subtitle {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 30px;
+        }
+
+        #start-screen p:not(.subtitle) {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        #start-buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+        }
+
+        .question-counter {
+            text-align: right;
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        #question-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.8;
+            font-weight: 500;
+        }
+
+        .answers {
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .answer-option {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: white;
+        }
+
+        .answer-option:hover {
+            border-color: #667eea;
+            background: #f9f9ff;
+            transform: translateX(5px);
+        }
+
+        .answer-option input[type="radio"] {
+            margin-right: 15px;
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+            accent-color: #667eea;
+        }
+
+        .answer-option label {
+            cursor: pointer;
+            flex: 1;
+            margin: 0;
+            user-select: none;
+        }
+
+        .answer-option input[type="radio"]:checked + label {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .exit-warning {
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        #result-screen h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .result-summary {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .score-number {
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .score-label {
+            font-size: 14px;
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+
+        .result-summary > p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .result-details {
+            margin-bottom: 40px;
+        }
+
+        .score-item {
+            margin-bottom: 30px;
+        }
+
+        .score-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .score-header h3 {
+            color: #333;
+            font-size: 18px;
+        }
+
+        .score-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .score-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 1s ease;
+        }
+
+        .score-item p {
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+
+        .recommendations {
+            background: #f9f9ff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .recommendations h2 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .recommendations ul {
+            list-style: none;
+        }
+
+        .recommendations li {
+            padding: 10px 0;
+            color: #666;
+            border-bottom: 1px solid #e0e0e0;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .recommendations li:last-child {
+            border-bottom: none;
+        }
+
+        .recommendations li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-primary, .btn-secondary {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            margin-bottom: 0;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            flex: 1;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(0);
+        }
+
+        #notification-area {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .auto-save-indicator {
+            background: #4caf50;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            animation: fadeInOut 2s ease-in-out;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .auto-save-indicator:before {
+            content: "✓";
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        @media (max-width: 600px) {
+            .content {
+                padding: 20px;
+            }
+            
+            #start-screen h1 {
+                font-size: 24px;
+            }
+            
+            #start-screen p:not(.subtitle) {
+                font-size: 16px;
+            }
+            
+            #question-text {
+                font-size: 16px;
+            }
+            
+            .score-circle {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .score-number {
+                font-size: 40px;
+            }
+            
+            .navigation {
+                flex-direction: column;
+            }
+            
+            .btn-secondary {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            
+            .score-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app-container">
+        
+        <div id="start-screen" class="screen active">
+            <div class="content">
+                <h1>心の知能（EQ）診断テスト</h1>
+                <p>100問であなたのEQ能力を測定</p>
+                <p class="subtitle">所要時間：約30～40分</p>
+                <div id="start-buttons-container"></div>
+            </div>
+        </div>
+
+        <div id="test-screen" class="screen">
+            <div class="content">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                
+                <div class="question-counter">
+                    問 <span id="current-question">1</span> / <span id="total-questions">100</span>
+                </div>
+                
+                <h2 id="question-text"></h2>
+                
+                <div class="answers" id="answers-container"></div>
+                
+                <div class="navigation">
+                    <button onclick="previousQuestion()" class="btn-secondary" id="prev-btn" disabled>
+                        ← 前の問題
+                    </button>
+                    <button onclick="nextQuestion()" class="btn-primary" id="next-btn">
+                        次の問題 →
+                    </button>
+                </div>
+
+                <div class="exit-warning">
+                    ※ ページを離れると、進捗が自動保存されます
+                </div>
+            </div>
+        </div>
+
+        <div id="result-screen" class="screen">
+            <div class="content">
+                <h1>あなたのEQ診断結果</h1>
+                
+                <div class="result-summary">
+                    <div class="score-circle">
+                        <span class="score-number" id="total-score">80</span>
+                        <span class="score-label">総合EQ</span>
+                    </div>
+                    <p id="total-interpretation"></p>
+                </div>
+
+                <div class="result-details">
+                    <div class="score-item">
+                        <div class="score-header">
+                            <h3>自己認識</h3>
+                            <span class="score-value" id="score-1">87</span>/100
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" id="fill-1" style="width: 87%"></div>
+                        </div>
+                        <p id="interpretation-1"></p>
+                    </div>
+
+                    <div class="score-item">
+                        <div class="score-header">
+                            <h3>自己管理</h3>
+                            <span class="score-value" id="score-2">75</span>/100
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" id="fill-2" style="width: 75%"></div>
+                        </div>
+                        <p id="interpretation-2"></p>
+                    </div>
+
+                    <div class="score-item">
+                        <div class="score-header">
+                            <h3>社会的認識</h3>
+                            <span class="score-value" id="score-3">82</span>/100
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" id="fill-3" style="width: 82%"></div>
+                        </div>
+                        <p id="interpretation-3"></p>
+                    </div>
+
+                    <div class="score-item">
+                        <div class="score-header">
+                            <h3>人間関係管理</h3>
+                            <span class="score-value" id="score-4">78</span>/100
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" id="fill-4" style="width: 78%"></div>
+                        </div>
+                        <p id="interpretation-4"></p>
+                    </div>
+                </div>
+
+                <div class="recommendations">
+                    <h2>あなたの改善ポイント</h2>
+                    <ul id="recommendations-list"></ul>
+                </div>
+
+                <div class="actions">
+                    <button onclick="downloadResults()" class="btn-secondary">
+                        📥 結果をダウンロード
+                    </button>
+                    <button onclick="shareResults()" class="btn-secondary">
+                        📤 結果をシェア
+                    </button>
+                    <button onclick="restartTest()" class="btn-primary">
+                        🔄 テストをもう一度
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification-area"></div>
+
+    <script>
+        const questions = [
+            { id: 1, category: 1, text: "今、自分の気分や感情状態を言葉で説明できる。", reverse: false },
+            { id: 2, category: 1, text: "イライラしている時、その原因をすぐに特定できる。", reverse: false },
+            { id: 3, category: 1, text: "自分が不安を感じているとき、その不安がどこから来ているのか気づく。", reverse: false },
+            { id: 4, category: 1, text: "幸せを感じているとき、その理由をはっきり認識している。", reverse: false },
+            { id: 5, category: 1, text: "自分の気分の変化に気づき、その変化に対応できる。", reverse: false },
+            { id: 6, category: 1, text: "仕事や人間関係で疲れているとき、それを自覚し、休息を取ることができる。", reverse: false },
+            { id: 7, category: 1, text: "感情に支配されて、あとで後悔することが多い。", reverse: true },
+            { id: 8, category: 1, text: "自分の気持ちがどうなっているのか、よく分からないことが多い。", reverse: true },
+            { id: 9, category: 1, text: "自分の長所と短所の両方を客観的に理解している。", reverse: false },
+            { id: 10, category: 1, text: "失敗から学ぶべき点を冷静に分析できる。", reverse: false },
+            { id: 11, category: 1, text: "自分の能力の限界をわきまえており、助言が必要な時は求めることができる。", reverse: false },
+            { id: 12, category: 1, text: "他人からのフィードバックを聞く際、防御的にならずに受け入れようとする。", reverse: false },
+            { id: 13, category: 1, text: "自分の判断が間違っていた時、それを認め、改めることができる。", reverse: false },
+            { id: 14, category: 1, text: "自分の得意な分野と苦手な分野の差を認識して、役割分担を工夫できる。", reverse: false },
+            { id: 15, category: 1, text: "自分のミスを周囲のせいにしてしまうことがよくある。", reverse: true },
+            { id: 16, category: 1, text: "自分は他の人よりも優れていると思う傾向がある。", reverse: true },
+            { id: 17, category: 1, text: "他人からの意見や指摘を受けると、つい反発してしまう。", reverse: true },
+            { id: 18, category: 1, text: "新しい課題に直面しても、「解決できる方法がある」と考える。", reverse: false },
+            { id: 19, category: 1, text: "自分の強みを活かして、困難な状況に対処した経験がある。", reverse: false },
+            { id: 20, category: 1, text: "失敗しても、それが自分の価値を損なわないと考えている。", reverse: false },
+            { id: 21, category: 1, text: "大事な場面でも、自分の判断や決定を信じることができる。", reverse: false },
+            { id: 22, category: 1, text: "周囲からの期待に応えるために、自分の能力を最大限に発揮しようとする。", reverse: false },
+            { id: 23, category: 1, text: "他人の成功を素直に認め、自分もそうなれると信じることができる。", reverse: false },
+            { id: 24, category: 1, text: "自分にはできないことが多いと思い、何かを始める前からあきらめてしまう。", reverse: true },
+            { id: 25, category: 1, text: "自分の判断より、他人の意見を頼りにしてしまう傾向がある。", reverse: true },
+            { id: 26, category: 2, text: "怒りや不安を感じた時、衝動的に行動する前に一呼吸置いて考える。", reverse: false },
+            { id: 27, category: 2, text: "ストレスを感じた時、気分を落ち着かせるための自分の方法を持っている。", reverse: false },
+            { id: 28, category: 2, text: "失望や悔しさを感じても、長引かせずに気持ちを切り替えることができる。", reverse: false },
+            { id: 29, category: 2, text: "困難な状況でも、パニックに陥らず冷静さを保つことができる。", reverse: false },
+            { id: 30, category: 2, text: "感情的になっているときは、重要な決定を先延ばしにして、気持ちが落ち着いてから判断する。", reverse: false },
+            { id: 31, category: 2, text: "自分の感情が他人に伝染することを認識し、良い雰囲気を作ろうと意識している。", reverse: false },
+            { id: 32, category: 2, text: "ムカついたら、つい言いたいことを全部言ってしまう。", reverse: true },
+            { id: 33, category: 2, text: "ストレスが溜まると、それを理由に無責任な行動をとってしまう。", reverse: true },
+            { id: 34, category: 2, text: "自分の気分が悪い時は、周囲の人にもそれを感じさせてしまう。", reverse: true },
+            { id: 35, category: 2, text: "計画が崩れても、新しい状況に素早く対応できる。", reverse: false },
+            { id: 36, category: 2, text: "異なる意見や新しい考え方に対して、すぐに否定するのではなく、理解しようとする。", reverse: false },
+            { id: 37, category: 2, text: "不確実な状況でも、焦らずに対応策を模索することができる。", reverse: false },
+            { id: 38, category: 2, text: "変化を機会として捉え、成長のチャンスと考えることができる。", reverse: false },
+            { id: 39, category: 2, text: "複数の優先事項を同時に処理する際、集中力を失わずにこなすことができる。", reverse: false },
+            { id: 40, category: 2, text: "計画に予想外のことが起きると、すぐにパニックになってしまう。", reverse: true },
+            { id: 41, category: 2, text: "新しい環境や変化には適応するのに時間がかかる。", reverse: true },
+            { id: 42, category: 2, text: "今までのやり方が一番良いと思い、新しいやり方を試そうとしない。", reverse: true },
+            { id: 43, category: 2, text: "やるべきことを先延ばしにせず、計画的に実行に移す。", reverse: false },
+            { id: 44, category: 2, text: "自分の約束や約束を守ることを重要視している。", reverse: false },
+            { id: 45, category: 2, text: "問題が生じたとき、言い訳をするのではなく、解決策を考える。", reverse: false },
+            { id: 46, category: 2, text: "達成したい目標に向けて、着実に行動を続けることができる。", reverse: false },
+            { id: 47, category: 2, text: "他人のせいにするのではなく、自分の行動の責任を引き受けることができる。", reverse: false },
+            { id: 48, category: 2, text: "やることが多くなると、つい投げ出してしまう。", reverse: true },
+            { id: 49, category: 2, text: "約束したことをつい忘れたり、後回しにしてしまう。", reverse: true },
+            { id: 50, category: 2, text: "チャンスが来るのを待つことが多く、自分から主体的に動くことが少ない。", reverse: true },
+            { id: 51, category: 3, text: "相手の表情や声の調子から、その人の気持ちや感情を読み取ることができる。", reverse: false },
+            { id: 52, category: 3, text: "相手が言葉にしていないことでも、その人の気持ちを察することができる。", reverse: false },
+            { id: 53, category: 3, text: "グループの雰囲気の微妙な変化に気づき、その原因を理解しようとする。", reverse: false },
+            { id: 54, category: 3, text: "相手がストレスを感じているとき、それをいち早く察知できる。", reverse: false },
+            { id: 55, category: 3, text: "相手の行動や反応から、その人が何を求めているのかを推測できる。", reverse: false },
+            { id: 56, category: 3, text: "同じ状況でも、人によって感じ方が異なることを理解している。", reverse: false },
+            { id: 57, category: 3, text: "他人がどう感じているかについて、あまり注意を払わない。", reverse: true },
+            { id: 58, category: 3, text: "自分の意見や気持ちが最優先で、他人の気持ちは二の次だと思う。", reverse: true },
+            { id: 59, category: 3, text: "相手が苦しい状況にあるとき、その気持ちを理解し、心配になる。", reverse: false },
+            { id: 60, category: 3, text: "他人の成功を心から喜ぶことができる。", reverse: false },
+            { id: 61, category: 3, text: "相手の立場に立って考えることで、その人の行動や気持ちを理解しようとする。", reverse: false },
+            { id: 62, category: 3, text: "他人の失敗に対して、責める気持ちよりも、サポートしたいという気持ちが強い。", reverse: false },
+            { id: 63, category: 3, text: "弱い立場にある人に対して、無意識のうちに手を差し伸べようとする。", reverse: false },
+            { id: 64, category: 3, text: "相手が必要としていることをくみ取り、先回りして対応することがある。", reverse: false },
+            { id: 65, category: 3, text: "他人の困難や苦しみについて、あまり関心がない。", reverse: true },
+            { id: 66, category: 3, text: "他人が失敗したときに、つい嘲笑ったり、批判したりしてしまう。", reverse: true },
+            { id: 67, category: 3, text: "自分に余裕がないと、他人の気持ちに配慮する気持ちを失ってしまう。", reverse: true },
+            { id: 68, category: 3, text: "職場やグループの「空気感」を敏感に感じ取ることができる。", reverse: false },
+            { id: 69, category: 3, text: "チーム内の人間関係の微妙な変化に気づくことができる。", reverse: false },
+            { id: 70, category: 3, text: "その時々のチームの士気が高いか低いか、すぐに判断できる。", reverse: false },
+            { id: 71, category: 3, text: "組織内で誰と誰の関係が良好か、誰が影響力を持っているか理解している。", reverse: false },
+            { id: 72, category: 3, text: "集団内で緊張や対立が生じたときに、その原因を比較的早く見抜くことができる。", reverse: false },
+            { id: 73, category: 3, text: "周囲の人間関係のトラブルに気づくのが遅い。", reverse: true },
+            { id: 74, category: 3, text: "集団の雰囲気や空気感をあまり気にしない。", reverse: true },
+            { id: 75, category: 3, text: "他人の感情の変化よりも、タスク完了の方が大事だと思う。", reverse: true },
+            { id: 76, category: 4, text: "自分の意見や気持ちを、相手が理解できる形で伝えることができる。", reverse: false },
+            { id: 77, category: 4, text: "相手の意見を尊重しながら、自分の考えもしっかり伝えることができる。", reverse: false },
+            { id: 78, category: 4, text: "難しい話題でも、相手との関係を傷つけないように伝えることができる。", reverse: false },
+            { id: 79, category: 4, text: "他人を説得する際、相手の立場や価値観を理解した上で、論理的に説得できる。", reverse: false },
+            { id: 80, category: 4, text: "グループの意見が対立しているとき、仲介者として解決を導くことができる。", reverse: false },
+            { id: 81, category: 4, text: "他人のモチベーションを高めるような言葉がけができる。", reverse: false },
+            { id: 82, category: 4, text: "自分の話をする時間の方が長く、相手の話をあまり聞かない傾向がある。", reverse: true },
+            { id: 83, category: 4, text: "相手を動かすために、時には自分の本当の気持ちを隠す。", reverse: true },
+            { id: 84, category: 4, text: "自分の意見が通らないと、つい不機嫌になってしまう。", reverse: true },
+            { id: 85, category: 4, text: "他人との意見の相違があっても、相手を尊重する姿勢を保つことができる。", reverse: false },
+            { id: 86, category: 4, text: "トラブルが生じたとき、相手を非難するのではなく、解決策を一緒に考える。", reverse: false },
+            { id: 87, category: 4, text: "他人の指摘や批判に対して、防御的にならずに建設的に受け止めることができる。", reverse: false },
+            { id: 88, category: 4, text: "自分が間違っていたことに気づいたとき、素直に謝罪することができる。", reverse: false },
+            { id: 89, category: 4, text: "他人と協力する際、相手の意見を活かしながら、チーム全体の利益を優先できる。", reverse: false },
+            { id: 90, category: 4, text: "他人とケンカになったら、つい攻撃的になってしまう。", reverse: true },
+            { id: 91, category: 4, text: "他人の意見に同意できないと、その人の意見を聞く価値がないと思ってしまう。", reverse: true },
+            { id: 92, category: 4, text: "自分の間違いを認めるのは、弱さの表れだと思っている。", reverse: true },
+            { id: 93, category: 4, text: "初対面の人でも、相手に安心感を与えることができる。", reverse: false },
+            { id: 94, category: 4, text: "相手の話に本当に耳を傾け、相手を理解しようとする姿勢を示すことができる。", reverse: false },
+            { id: 95, category: 4, text: "信頼されるために、自分の言葉に一貫性を持たせ、約束を守ることを重視している。", reverse: false },
+            { id: 96, category: 4, text: "周囲の人との関係を大切にし、人脈づくりに意識的に取り組んでいる。", reverse: false },
+            { id: 97, category: 4, text: "自分の経験やスキルを他人のために役立てることで、関係を深めることができる。", reverse: false },
+            { id: 98, category: 4, text: "他人との関係を深めることより、一人でいる方が気楽だと思う。", reverse: true },
+            { id: 99, category: 4, text: "他人に本当の自分をさらけ出すのは、危険だと感じている。", reverse: true },
+            { id: 100, category: 4, text: "信頼は簡単には築けないと思い、他人を信じるのに時間がかかる。", reverse: true }
+        ];
+
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let scores = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+        const STORAGE_KEY = 'eq_diagnostic_progress';
+        const ANSWERS_KEY = 'eq_diagnostic_answers';
+
+        function autoSaveAnswer(questionIndex, answer) {
+            userAnswers[questionIndex] = answer;
+            localStorage.setItem(ANSWERS_KEY, JSON.stringify(userAnswers));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                currentQuestion: currentQuestion,
+                timestamp: new Date().toISOString(),
+                totalAnswered: userAnswers.filter(a => a !== null).length
+            }));
+            showAutoSaveIndicator();
+        }
+
+        function showAutoSaveIndicator() {
+            const notificationArea = document.getElementById('notification-area');
+            const indicator = document.createElement('div');
+            indicator.className = 'auto-save-indicator';
+            indicator.textContent = ' 自動保存されました';
+            notificationArea.appendChild(indicator);
+            setTimeout(() => indicator.remove(), 2000);
+        }
+
+        function loadSavedProgress() {
+            const savedProgress = localStorage.getItem(STORAGE_KEY);
+            const savedAnswers = localStorage.getItem(ANSWERS_KEY);
+            
+            if (savedProgress && savedAnswers) {
+                const progress = JSON.parse(savedProgress);
+                const answers = JSON.parse(savedAnswers);
+                const lastTime = new Date(progress.timestamp);
+                const answered = progress.totalAnswered;
+                showResumeDialog(progress, answers, lastTime, answered);
+            } else {
+                showScreen('start-screen');
+                initializeStartButtons();
+            }
+        }
+
+        function showResumeDialog(progress, savedAnswers, lastTime, answered) {
+            const timeString = lastTime.toLocaleString('ja-JP');
+            const dialogOverlay = document.createElement('div');
+            dialogOverlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 2000;
+            `;
+            
+            const dialogContent = document.createElement('div');
+            dialogContent.style.cssText = `
+                background: white;
+                border-radius: 15px;
+                padding: 30px;
+                max-width: 500px;
+                text-align: center;
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            `;
+            
+            dialogContent.innerHTML = `
+                <h2 style="margin-bottom: 15px; color: #333;">前回の進捗を見つけました</h2>
+                <p style="color: #666; margin-bottom: 10px;">
+                    最後に利用: <strong>${timeString}</strong>
+                </p>
+                <p style="color: #666; margin-bottom: 25px;">
+                    進捗: <strong>${answered}/100問</strong> 回答済み
+                </p>
+                <div style="display: flex; gap: 10px; flex-direction: column;">
+                    <button id="resume-btn" style="padding: 12px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px;">
+                        中断から再開する
+                    </button>
+                    <button id="fresh-btn" style="padding: 12px; background: #f0f0f0; color: #333; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px;">
+                        最初からやり直す
+                    </button>
+                </div>
+            `;
+            
+            dialogOverlay.appendChild(dialogContent);
+            document.body.appendChild(dialogOverlay);
+            
+            document.getElementById('resume-btn').addEventListener('click', () => {
+                resumeTest(progress.currentQuestion, savedAnswers);
+                dialogOverlay.remove();
+            });
+            
+            document.getElementById('fresh-btn').addEventListener('click', () => {
+                startFreshTest();
+                dialogOverlay.remove();
+            });
+        }
+
+        function resumeTest(questionIndex, savedAnswers) {
+            userAnswers = savedAnswers;
+            currentQuestion = Math.min(questionIndex, questions.length - 1);
+            showScreen('test-screen');
+            displayQuestion(currentQuestion);
+        }
+
+        function startFreshTest() {
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(ANSWERS_KEY);
+            userAnswers = new Array(questions.length).fill(null);
+            currentQuestion = 0;
+            showScreen('test-screen');
+            displayQuestion(currentQuestion);
+        }
+
+        function initializeStartButtons() {
+            const container = document.getElementById('start-buttons-container');
+            container.innerHTML = '<button onclick="startFreshTest()" class="btn-primary">新しくテストを開始する</button>';
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function displayQuestion(index) {
+            if (index < 0 || index >= questions.length) return;
+            
+            const q = questions[index];
+            const progress = ((index + 1) / questions.length) * 100;
+            
+            document.getElementById('progress-fill').style.width = progress + '%';
+            document.getElementById('current-question').textContent = index + 1;
+            document.getElementById('question-text').textContent = q.text;
+            
+            const container = document.getElementById('answers-container');
+            container.innerHTML = '';
+            
+            const options = ['全くそう思わない', 'あまりそう思わない', 'どちらともいえない', 'やや当てはまる', 'とてもそう思う'];
+            
+            options.forEach((option, i) => {
+                const value = i + 1;
+                const div = document.createElement('div');
+                div.className = 'answer-option';
+                const radioId = `answer-${index}-${value}`;
+                
+                div.innerHTML = `
+                    <input type="radio" id="${radioId}" name="answer-${index}" value="${value}" ${userAnswers[index] == value ? 'checked' : ''}>
+                    <label for="${radioId}">${option}</label>
+                `;
+                
+                div.addEventListener('click', () => selectAnswer(value, index));
+                container.appendChild(div);
+            });
+            
+            document.getElementById('prev-btn').disabled = index === 0;
+            document.getElementById('next-btn').textContent = index === questions.length - 1 ? '診断完了' : '次の問題 →';
+        }
+
+        function selectAnswer(value, index) {
+            userAnswers[index] = value;
+            const radioId = `answer-${index}-${value}`;
+            document.getElementById(radioId).checked = true;
+            autoSaveAnswer(index, value);
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestion] === null) {
+                alert('この質問に答えてください');
+                return;
+            }
+            
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                displayQuestion(currentQuestion);
+            } else {
+                calculateResults();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                displayQuestion(currentQuestion);
+            }
+        }
+
+        function calculateResults() {
+            scores = { 1: 0, 2: 0, 3: 0, 4: 0 };
+            
+            questions.forEach((q, index) => {
+                let score = userAnswers[index];
+                if (q.reverse) score = 6 - score;
+                scores[q.category] += score;
+            });
+            
+            scores = {
+                1: Math.round((scores[1] / 125) * 100),
+                2: Math.round((scores[2] / 125) * 100),
+                3: Math.round((scores[3] / 125) * 100),
+                4: Math.round((scores[4] / 125) * 100)
+            };
+            
+            const totalScore = Math.round((scores[1] + scores[2] + scores[3] + scores[4]) / 4);
+            showResults(totalScore);
+            
+            setTimeout(() => {
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem(ANSWERS_KEY);
+            }, 1000);
+        }
+
+        function showResults(totalScore) {
+            document.getElementById('total-score').textContent = totalScore;
+            document.getElementById('score-1').textContent = scores[1];
+            document.getElementById('score-2').textContent = scores[2];
+            document.getElementById('score-3').textContent = scores[3];
+            document.getElementById('score-4').textContent = scores[4];
+            
+            document.getElementById('fill-1').style.width = scores[1] + '%';
+            document.getElementById('fill-2').style.width = scores[2] + '%';
+            document.getElementById('fill-3').style.width = scores[3] + '%';
+            document.getElementById('fill-4').style.width = scores[4] + '%';
+            
+            document.getElementById('interpretation-1').textContent = getInterpretation(scores[1]);
+            document.getElementById('interpretation-2').textContent = getInterpretation(scores[2]);
+            document.getElementById('interpretation-3').textContent = getInterpretation(scores[3]);
+            document.getElementById('interpretation-4').textContent = getInterpretation(scores[4]);
+            
+            document.getElementById('total-interpretation').textContent = getTotalInterpretation(totalScore);
+            generateRecommendations(scores);
+            showScreen('result-screen');
+        }
+
+        function getInterpretation(score) {
+            if (score >= 85) return "非常に高い。この分野で高度な能力を発揮しており、自然にその行動が取れています。";
+            if (score >= 70) return "高い。この分野で良好な能力を持っており、大多数の場面で適切に対応できます。";
+            if (score >= 55) return "標準。この分野で中程度の能力を持っており、状況によって対応にムラがあります。";
+            if (score >= 40) return "低い。この分野で課題があり、継続的な改善が必要です。";
+            return "非常に低い。この分野で大きな課題があり、専門的なサポートが必要です。";
+        }
+
+        function getTotalInterpretation(score) {
+            if (score >= 85) return "EQが非常に高い。人間関係構築やリーダーシップで優れた能力を発揮する可能性が高いです。";
+            if (score >= 70) return "EQが高い水準にある。多くの人間関係の課題に対応できます。さらなる成長で社会的な影響力が増します。";
+            if (score >= 55) return "EQが標準的です。自分の強みを活かしながら、弱い分野の改善に取り組むことが有効です。";
+            if (score >= 40) return "EQが低めです。人間関係構築やストレス対処に課題があります。意識的な改善が推奨されます。";
+            return "EQが非常に低い。対人関係スキルの習得や心理的支援の活用を勧めます。";
+        }
+
+        function generateRecommendations(scores) {
+            const list = [];
+            const categories = ['自己認識', '自己管理', '社会的認識', '人間関係管理'];
+            const recommendations = {
+                1: ['自分の感情をより丁寧に観察する習慣をつけましょう。', '感情日記をつけることで、パターンを認識できます。', 'マインドフルネスや瞑想の練習がお勧めです。'],
+                2: ['ストレス対処法を複数持つことが大切です。', '定期的な運動や瞑想でストレス管理を強化しましょう。', '困難な状況では、まず一呼吸置いて冷静さを保つ習慣をつけましょう。'],
+                3: ['アクティブリスニング（傾聴）のスキルを磨きましょう。', '他者の感情と思考を区別して理解する練習をしましょう。', 'グループダイナミクスへの理解を深めることが有効です。'],
+                4: ['効果的なコミュニケーションスキルの習得をお勧めします。', '対立解決スキルを高めることで人間関係が改善します。', '信頼構築のための一貫した行動を意識的に取ることが大切です。']
+            };
+            
+            Object.keys(scores).forEach(key => {
+                const score = scores[key];
+                const category = categories[key - 1];
+                
+                if (score < 60) {
+                    list.push(`【${category}】この分野を重点的に改善しましょう。${recommendations[key][0]}`);
+                } else if (score < 75) {
+                    list.push(`【${category}】さらなる成長の余地があります。${recommendations[key][1]}`);
+                } else {
+                    list.push(`【${category}】よく出来ています。${recommendations[key][2]}`);
+                }
+            });
+            
+            if (list.length === 0) {
+                list.push('バランスの良いEQ能力を持っています。現在の強みを活かしながら、継続的な自己成長を目指しましょう。');
+            }
+            
+            const ul = document.getElementById('recommendations-list');
+            ul.innerHTML = list.map(item => `<li>${item}</li>`).join('');
+        }
+
+        function downloadResults() {
+            const results = `
+========================================
+EQ診断テスト 結果
+========================================
+実施日: ${new Date().toLocaleString('ja-JP')}
+
+【総合EQスコア】
+${document.getElementById('total-score').textContent}点
+
+【各分野の詳細スコア】
+自己認識: ${document.getElementById('score-1').textContent}点
+自己管理: ${document.getElementById('score-2').textContent}点
+社会的認識: ${document.getElementById('score-3').textContent}点
+人間関係管理: ${document.getElementById('score-4').textContent}点
+
+【総合評価】
+${document.getElementById('total-interpretation').textContent}
+
+【改善ポイント】
+${Array.from(document.querySelectorAll('#recommendations-list li')).map(li => li.textContent).join('\n')}
+
+========================================
+`;
+            
+            const element = document.createElement('a');
+            element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(results));
+            element.setAttribute('download', `EQ診断結果_${new Date().getTime()}.txt`);
+            element.style.display = 'none';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+
+        function shareResults() {
+            const score = document.getElementById('total-score').textContent;
+            const text = `私のEQ（心の知能指数）診断結果は${score}点です！\n\nあなたも診断してみませんか？`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'EQ診断テスト',
+                    text: text,
+                    url: window.location.href
+                }).catch(err => console.log('Share failed:', err));
+            } else {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('結果をコピーしました！SNSに貼り付けてシェアしてください。');
+                });
+            }
+        }
+
+        function restartTest() {
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(ANSWERS_KEY);
+            userAnswers = new Array(questions.length).fill(null);
+            currentQuestion = 0;
+            showScreen('test-screen');
+            displayQuestion(currentQuestion);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('total-questions').textContent = questions.length;
+            loadSavedProgress();
+        });
+
+        window.addEventListener('beforeunload', (e) => {
+            const currentScreen = document.querySelector('.screen.active').id;
+            if (currentScreen === 'test-screen' && userAnswers.some(a => a !== null)) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+    </script>
+</body>
+</html>
